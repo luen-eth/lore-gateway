@@ -1,0 +1,5 @@
+.git
+target
+graphify-out
+.env*
+*.sqlite*
