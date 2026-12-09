@@ -65,3 +65,26 @@ The relay sees membership, advertised counts, destination identifiers, timing an
 3. A Lore server can invoke only those typed operations. The target checks the sender's key, scope, selected records, expiry and revocation for each call. Exports accept a constrained plain-text format. Administrators review exported text for private single-label names.
 
 Run `cargo test --locked` for the relay and permission checks.
+
+## Typed capability packages
+
+Updated Lore nodes also exchange versioned capability messages over the existing
+end-to-end encrypted relay. The relay does not gain credentials or execute work.
+Legacy text-export requests remain unchanged; nodes that do not understand a
+capability message cannot grant or execute it.
+
+The packages are **Agent Status**, **Integration Read**, **Task**, **Full Access**
+and a custom operation selection. The target node keeps a local catalogue of
+shareable agents, GitHub repositories, Dokploy services and Cloudflare DNS zones.
+Its owner selects exact resources and may narrow the requested operations and
+duration. Grants are bound to the verified peer fingerprint, last at most eight
+hours, and are checked on receipt, dispatch and response. Removing a resource
+revokes affected grants; adding it again never restores old access.
+
+Applications consume `Node::take_capability_calls`, recheck `capability_grant`
+while work runs, and return bounded results with `finish_capability_call`. The
+queue dispatches each encrypted call at most once, including after a crash;
+uncertain writes are never replayed automatically. A task adapter must also
+isolate local memory and credentials and recheck consent on every task tool call.
+Project Lore provides this adapter. No package grants SSH, vault, wallet or mail
+access, and Full Access means only the listed operations on selected resources.

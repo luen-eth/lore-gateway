@@ -347,6 +347,7 @@ fn permits(notification: &Notification, scope: Scope) -> bool {
 }
 
 fn cleanup(db: &Connection) -> Result<()> {
+    super::capabilities::cleanup(db)?;
     let time = now();
     db.execute(
         "DELETE FROM outbox WHERE expires<=?1 OR (grant_id IS NOT NULL AND NOT EXISTS (
@@ -362,7 +363,7 @@ fn cleanup(db: &Connection) -> Result<()> {
     Ok(())
 }
 
-fn queue(db: &Connection, packet: &Envelope) -> Result<()> {
+pub(super) fn queue(db: &Connection, packet: &Envelope) -> Result<()> {
     let length: i64 = db.query_row(
         "SELECT count(*) FROM outbox WHERE expires>?1",
         [now()],
@@ -583,6 +584,7 @@ fn handle(db: &Connection, identity: &Identity, packet: &Envelope, message: Mess
                 AND EXISTS (SELECT 1 FROM notifications WHERE id=calls.request AND state='approved' AND until>?5)",
                 params![status, serde_json::to_string(&values)?, call, packet.from, now()])?;
         }
+        other => super::capabilities::handle(db, identity, packet, other)?,
     }
     Ok(())
 }

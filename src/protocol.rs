@@ -11,6 +11,8 @@ use ring::{
 use serde::{Deserialize, Serialize};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+pub mod capabilities;
+
 type Kem = X25519HkdfSha256;
 const INFO: &[u8] = b"lore-gateway/v1/envelope";
 pub const DELIVERY_SECONDS: i64 = 3600;
@@ -229,6 +231,17 @@ pub enum Message {
         call: String,
         records: Option<Vec<String>>,
     },
+    CapabilityRequest {
+        alias: String, package: Option<capabilities::Package>,
+        capabilities: Vec<capabilities::Capability>, hours: u8, until: i64,
+    },
+    CapabilityDecision {
+        request: String, capabilities: Vec<capabilities::Capability>,
+        resources: Vec<capabilities::Resource>, until: i64,
+    },
+    CapabilityRevoke { request: String },
+    CapabilityInvoke { grant: String, call: capabilities::Call },
+    CapabilityResult { call: String, status: String, result: serde_json::Value },
 }
 
 pub struct Identity {

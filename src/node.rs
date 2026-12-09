@@ -9,6 +9,8 @@ use std::{
 
 mod network;
 mod state;
+mod capabilities;
+pub use capabilities::{CapabilityGrant, CapabilityNotice, CapabilityOperation, IncomingCapabilityCall};
 
 pub use network::gateway_url;
 pub use state::{Export, Notification, Operation};
@@ -118,6 +120,7 @@ impl Node {
         }
         let conn = Connection::open(path)?;
         conn.execute_batch(SCHEMA)?;
+        conn.execute_batch(capabilities::SCHEMA)?;
         Ok(Self {
             db: Mutex::new(conn),
             sync_lock: tokio::sync::Mutex::new(()),
@@ -219,6 +222,7 @@ impl Node {
             let mut db = self.db()?;
             let tx = db.transaction()?;
             tx.execute_batch("DELETE FROM notifications; DELETE FROM outbox; DELETE FROM delivered; DELETE FROM calls;")?;
+            tx.execute_batch("DELETE FROM capability_notices; DELETE FROM capability_calls; DELETE FROM capability_incoming;")?;
             write_config(&tx, &next)?;
             tx.commit()?;
         }
@@ -299,7 +303,7 @@ impl Node {
                    EXISTS (SELECT 1 FROM notifications WHERE id=grant_id AND state='approved' AND until>?1))",
                 params![now(), packet.id],
             )? == 1;
-            if !can_send {
+            if !can_send || !capabilities::may_send(&*self.db()?, &packet.id)? {
                 continue;
             }
             let response = client
