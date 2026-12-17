@@ -1,5 +1,17 @@
 # Lore Gateway
 
+> [!IMPORTANT]
+> **Development moved to [project-lore](https://github.com/luen-eth/project-lore) on December 17, 2026.**
+> [Lore Network](https://github.com/luen-eth/project-lore/commit/824101009acbed2f50f326f485ffc7f032e77e93) now includes the Gateway in the main Lore application.
+> Under **Settings → Lore Network**, each administrator can connect to a gateway, host one, do both, or stay standalone.
+> Hosting starts disabled. The two roles operate independently.
+>
+> Follow the [setup and database migration guide](https://github.com/luen-eth/project-lore/blob/main/docs/lore-network.md) before moving an existing relay.
+> Use a build containing the linked change. New code, issues and updates belong in [project-lore](https://github.com/luen-eth/project-lore/tree/main/crates/lore-gateway).
+> This repository is retained for historical reference. The instructions below describe the legacy standalone service.
+
+## Legacy standalone service
+
 A Rust relay for independent [Lore](https://github.com/luen-eth/project-lore) servers. Each Lore administrator chooses an HTTPS gateway and opts into the connection. Servers that also opt into discovery appear on the Lore panel's map with a display name and aggregate memory and project counts.
 
 ## Management interfaces
